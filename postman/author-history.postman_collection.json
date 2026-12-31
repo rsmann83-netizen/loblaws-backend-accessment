@@ -1,0 +1,609 @@
+{
+  "info": {
+    "name": "Author History - jsonmock API validation",
+    "description": "Validates the HackerRank jsonmock endpoints used by getAuthorHistory. Expected values were checked against the live API. See requirement.md for FR / Edge IDs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://jsonmock.hackerrank.com/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "article_users",
+      "item": [
+        {
+          "name": "Users - epaga (about present)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('response is JSON with the paging envelope', () => {",
+                  "    const b = pm.response.json();",
+                  "    ['page', 'per_page', 'total', 'total_pages', 'data'].forEach(k => pm.expect(b).to.have.property(k));",
+                  "    pm.expect(b.data).to.be.an('array');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('exactly one user record', () => pm.expect(body.total).to.eql(1));",
+                  "pm.test('about is non-empty (FR-3: stored)', () => pm.expect(body.data[0].about).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/article_users?username=epaga&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "article_users"
+              ],
+              "query": [
+                {
+                  "key": "username",
+                  "value": "epaga"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "FR-2/FR-3: the about field is present and will be added first to the history."
+          }
+        },
+        {
+          "name": "Users - saintamh (empty about)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('response is JSON with the paging envelope', () => {",
+                  "    const b = pm.response.json();",
+                  "    ['page', 'per_page', 'total', 'total_pages', 'data'].forEach(k => pm.expect(b).to.have.property(k));",
+                  "    pm.expect(b.data).to.be.an('array');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('about is empty (FR-3: must be skipped)', () => pm.expect(body.data[0].about).to.eql(''));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/article_users?username=saintamh&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "article_users"
+              ],
+              "query": [
+                {
+                  "key": "username",
+                  "value": "saintamh"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "FR-3 / Edge 2: an empty about must not be added to the history."
+          }
+        },
+        {
+          "name": "Users - unknown author (no record)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('response is JSON with the paging envelope', () => {",
+                  "    const b = pm.response.json();",
+                  "    ['page', 'per_page', 'total', 'total_pages', 'data'].forEach(k => pm.expect(b).to.have.property(k));",
+                  "    pm.expect(b.data).to.be.an('array');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('no records, zero pages (Edge 1/4)', () => {",
+                  "    pm.expect(body.total).to.eql(0);",
+                  "    pm.expect(body.total_pages).to.eql(0);",
+                  "    pm.expect(body.data).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/article_users?username=nobody_xyz_123&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "article_users"
+              ],
+              "query": [
+                {
+                  "key": "username",
+                  "value": "nobody_xyz_123"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Edge 1/4: an unknown author returns an empty envelope."
+          }
+        }
+      ]
+    },
+    {
+      "name": "articles",
+      "item": [
+        {
+          "name": "Articles - epaga (single page)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('response is JSON with the paging envelope', () => {",
+                  "    const b = pm.response.json();",
+                  "    ['page', 'per_page', 'total', 'total_pages', 'data'].forEach(k => pm.expect(b).to.have.property(k));",
+                  "    pm.expect(b.data).to.be.an('array');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('3 articles on 1 page', () => {",
+                  "    pm.expect(body.total).to.eql(3);",
+                  "    pm.expect(body.total_pages).to.eql(1);",
+                  "    pm.expect(body.data).to.have.lengthOf(3);",
+                  "});",
+                  "pm.test('every record has a title', () => body.data.forEach(a => pm.expect(a.title).to.be.a('string').and.not.empty));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles?author=epaga&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles"
+              ],
+              "query": [
+                {
+                  "key": "author",
+                  "value": "epaga"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "FR-4/FR-5: titles are added in API order."
+          }
+        },
+        {
+          "name": "Articles - coloneltcb page 1 (multi-page)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('response is JSON with the paging envelope', () => {",
+                  "    const b = pm.response.json();",
+                  "    ['page', 'per_page', 'total', 'total_pages', 'data'].forEach(k => pm.expect(b).to.have.property(k));",
+                  "    pm.expect(b.data).to.be.an('array');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('14 articles spread over 2 pages (FR-8)', () => {",
+                  "    pm.expect(body.total).to.eql(14);",
+                  "    pm.expect(body.total_pages).to.eql(2);",
+                  "    pm.expect(body.per_page).to.eql(10);",
+                  "    pm.expect(body.data).to.have.lengthOf(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles?author=coloneltcb&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles"
+              ],
+              "query": [
+                {
+                  "key": "author",
+                  "value": "coloneltcb"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "FR-8: total_pages > 1, so page 2 must also be fetched."
+          }
+        },
+        {
+          "name": "Articles - coloneltcb page 2 (story_title fallback)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('response is JSON with the paging envelope', () => {",
+                  "    const b = pm.response.json();",
+                  "    ['page', 'per_page', 'total', 'total_pages', 'data'].forEach(k => pm.expect(b).to.have.property(k));",
+                  "    pm.expect(b.data).to.be.an('array');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('remaining 4 articles on page 2', () => {",
+                  "    pm.expect(body.page).to.eql(2);",
+                  "    pm.expect(body.data).to.have.lengthOf(4);",
+                  "});",
+                  "pm.test('first record has null title and a story_title (FR-6)', () => {",
+                  "    pm.expect(body.data[0].title).to.be.null;",
+                  "    pm.expect(body.data[0].story_title).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles?author=coloneltcb&page=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles"
+              ],
+              "query": [
+                {
+                  "key": "author",
+                  "value": "coloneltcb"
+                },
+                {
+                  "key": "page",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "FR-6: title is null, so story_title must be used."
+          }
+        },
+        {
+          "name": "Articles - coloneltcb page 3 (beyond total_pages)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('response is JSON with the paging envelope', () => {",
+                  "    const b = pm.response.json();",
+                  "    ['page', 'per_page', 'total', 'total_pages', 'data'].forEach(k => pm.expect(b).to.have.property(k));",
+                  "    pm.expect(b.data).to.be.an('array');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('page beyond total_pages returns empty data', () => pm.expect(body.data).to.be.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles?author=coloneltcb&page=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles"
+              ],
+              "query": [
+                {
+                  "key": "author",
+                  "value": "coloneltcb"
+                },
+                {
+                  "key": "page",
+                  "value": "3"
+                }
+              ]
+            },
+            "description": "P-1/P-2: the client stops at total_pages, so this page is never requested. Shown for reference."
+          }
+        },
+        {
+          "name": "Articles - WisNorCan (missing titles)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('response is JSON with the paging envelope', () => {",
+                  "    const b = pm.response.json();",
+                  "    ['page', 'per_page', 'total', 'total_pages', 'data'].forEach(k => pm.expect(b).to.have.property(k));",
+                  "    pm.expect(b.data).to.be.an('array');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('one record uses story_title (FR-6)', () => {",
+                  "    const r = body.data.find(a => a.title === null);",
+                  "    pm.expect(r.story_title).to.eql('Switch from Chrome to Firefox');",
+                  "});",
+                  "pm.test('one record has empty title and null story_title (FR-7: skipped)', () => {",
+                  "    const r = body.data.find(a => a.title === '');",
+                  "    pm.expect(r.story_title).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles?author=WisNorCan&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles"
+              ],
+              "query": [
+                {
+                  "key": "author",
+                  "value": "WisNorCan"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "FR-6/FR-7: fallback and skip rules on real data."
+          }
+        },
+        {
+          "name": "Articles - unknown author (no articles)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('response is JSON with the paging envelope', () => {",
+                  "    const b = pm.response.json();",
+                  "    ['page', 'per_page', 'total', 'total_pages', 'data'].forEach(k => pm.expect(b).to.have.property(k));",
+                  "    pm.expect(b.data).to.be.an('array');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('no articles, zero pages (Edge 3/4)', () => {",
+                  "    pm.expect(body.total).to.eql(0);",
+                  "    pm.expect(body.total_pages).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles?author=nobody_xyz_123&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles"
+              ],
+              "query": [
+                {
+                  "key": "author",
+                  "value": "nobody_xyz_123"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Edge 3/4: no articles, so the history holds only about (if any)."
+          }
+        },
+        {
+          "name": "Articles - URL-encoded author (FR-10)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('response is JSON with the paging envelope', () => {",
+                  "    const b = pm.response.json();",
+                  "    ['page', 'per_page', 'total', 'total_pages', 'data'].forEach(k => pm.expect(b).to.have.property(k));",
+                  "    pm.expect(b.data).to.be.an('array');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('encoded & is treated as part of the author, not a new parameter', () => {",
+                  "    pm.expect(body.page).to.eql(1);",
+                  "    pm.expect(body.total).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/articles?author=john%20doe%26page%3D9&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "articles"
+              ],
+              "query": [
+                {
+                  "key": "author",
+                  "value": "john%20doe%26page%3D9"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "FR-10 / Edge 12: special characters are URL-encoded."
+          }
+        }
+      ]
+    },
+    {
+      "name": "errors",
+      "item": [
+        {
+          "name": "Unknown endpoint (non-2xx)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('non-2xx status (Edge 14: client throws ApiException)', () => pm.expect(pm.response.code).to.be.within(400, 599));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/unknown",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unknown"
+              ],
+              "query": []
+            },
+            "description": "Edge 14: any non-2xx status is turned into ApiException by the client."
+          }
+        }
+      ]
+    }
+  ]
+}
